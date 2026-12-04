@@ -184,7 +184,7 @@ HTTPLOG="test-http.log"
 HTTPPORT="${HTTP_TEST_PORT:-8199}"
 
 rm -f "$HTTPDAT"
-"./blockchain" "$HTTPDAT" serve "$HTTPPORT" > "$HTTPLOG" 2>&1 &
+"./blockchain.test" "$HTTPDAT" serve "$HTTPPORT" > "$HTTPLOG" 2>&1 &
 HTTPPID=$!
 HTTPUP=0
 for _ in $(seq 1 50); do
