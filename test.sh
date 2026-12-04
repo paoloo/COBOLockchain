@@ -223,6 +223,9 @@ if [ "$HTTPUP" -eq 1 ]; then
     wait "$HTTPPID" 2>/dev/null
 else
     echo "FAIL: http: server did not come up"
+    echo "---- server log: ----"
+    cat "$HTTPLOG"
+    echo "--------------------"
     FAIL=$((FAIL+1))
     kill "$HTTPPID" 2>/dev/null
 fi
