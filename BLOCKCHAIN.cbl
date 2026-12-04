@@ -880,6 +880,22 @@
            CALL "bind" USING BY VALUE HTTP-SRV-FD
                     BY REFERENCE HTTP-SOCKADDR BY VALUE 16
                     RETURNING HTTP-RC END-CALL
+      *>     sockaddr_in layout differs: BSDs (macOS) put sa_len in byte 1
+      *>     and family in byte 2; Linux reads bytes 1-2 as a little-endian
+      *>     family word. X"0002" is BSD-correct; on Linux it decodes as
+      *>     family 512, so swap the family bytes and bind again.
+           IF HTTP-RC NOT = 0
+               MOVE X"0200" TO HTTP-SA-FAMILY
+               CALL "socket" USING BY VALUE 2 BY VALUE 1 BY VALUE 0
+                        RETURNING HTTP-SRV-FD END-CALL
+               CALL "setsockopt" USING BY VALUE HTTP-SRV-FD
+                        BY VALUE 65535 BY VALUE 4
+                        BY REFERENCE HTTP-OPTVAL BY VALUE 4
+                        RETURNING HTTP-RC END-CALL
+               CALL "bind" USING BY VALUE HTTP-SRV-FD
+                        BY REFERENCE HTTP-SOCKADDR BY VALUE 16
+                        RETURNING HTTP-RC END-CALL
+           END-IF
            IF HTTP-RC NOT = 0
                DISPLAY "  ERROR: CANNOT BIND PORT " WS-HTTP-PORT
                EXIT PARAGRAPH
