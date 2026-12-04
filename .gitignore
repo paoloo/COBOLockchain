@@ -1,0 +1,5 @@
+*.DAT
+*.dat
+*.log
+blockchain
+*.o
